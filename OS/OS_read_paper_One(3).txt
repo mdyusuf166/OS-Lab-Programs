@@ -1,0 +1,219 @@
+LINUX COMMANDS CHEAT SHEET
+Sources: OS Lab 1 - Introduction to Linux (docx) + Linux Commands Lab Manual (pdf)
+Format:  command   -  what it does
+(Words like file, folder, pid, pattern are placeholders: replace with your own value.)
+
+
+==================================================
+PART 1 - OS LAB 1 (Linux, Shell, File System, Permissions)
+==================================================
+
+--- Shell basics / productivity ---
+command [options] [arguments]   -  general structure of every command
+ls -l /home/student             -  example: ls = command, -l = option, /home/student = argument
+clear  (or Ctrl+L)              -  clear the screen
+Ctrl+C                          -  cancel / terminate the running command
+Ctrl+Alt+T                      -  open terminal in Ubuntu
+Tab                             -  auto-complete (press twice to list matches)
+Up-arrow                        -  scroll through previous commands
+
+--- User accounts ---
+whoami                          -  show current username
+id                              -  show UID, GID and all groups of current user
+sudo adduser newusername        -  create a new user (and home directory)
+su - newusername                -  switch to that user (loads their environment); type exit to return
+sudo passwd newusername         -  set / change a user's password
+exit                            -  leave the switched user shell
+sudo pkill -9 -u newusername    -  kill all processes of that user (before deleting)
+sudo deluser newusername        -  delete the user (keeps home directory)
+sudo deluser --remove-home username  -  delete user AND home directory
+cat /etc/passwd                 -  list all users (one line per user, fields separated by colons)
+
+--- Navigation ---
+pwd                             -  print working directory (full path of where you are)
+ls                              -  list files and folders
+ls -l                           -  long listing (permissions, owner, size, date)
+ls -a                           -  show hidden files (names starting with a dot)
+ls -la                          -  long listing including hidden files
+ls -R                           -  list recursively (all subfolders)
+cd foldername                   -  go into a folder
+cd ..                           -  go up one level (parent folder)
+cd ~                            -  go to your home directory
+cd /                            -  go to the root directory
+cd -                            -  go back to the previous directory
+
+--- Create files and folders ---
+mkdir foldername                -  create a directory
+mkdir -p folder/subfolder       -  create nested directories in one command
+touch file.txt                  -  create an empty file (or update its timestamp if it exists)
+touch folder/file.txt           -  create a file inside a folder using a path
+cp source destination           -  copy a file or directory
+cp -r folder destination        -  copy a directory and all its contents
+
+--- Rename, move, delete ---
+mv oldname newname              -  rename a file or folder
+mv file folder/                 -  move a file into an existing folder
+mv folder destination/          -  move a whole folder into another folder
+mv ~/folder ~/Documents/        -  move a folder using full home paths
+rm file.txt                     -  delete a file (PERMANENT, no recycle bin)
+rm -r folder                    -  delete a folder and everything inside (careful)
+rm -rf folder                   -  force delete without prompts (DANGEROUS)
+rmdir folder                    -  delete an EMPTY folder only
+
+--- Read and write files ---
+cat file.txt                    -  show the whole file
+less file.txt                   -  view file page by page (arrows scroll, q quits)
+head file.txt                   -  first 10 lines
+head -n 5 file.txt              -  first 5 lines
+tail file.txt                   -  last 10 lines
+tail -n 5 file.txt              -  last 5 lines
+nano file.txt                   -  text editor (Ctrl+O save then Enter, Ctrl+X exit)
+echo "text" > file.txt          -  write text to file, OVERWRITES old content
+echo "text" >> file.txt         -  APPEND text to end of file
+cat > file.txt                  -  type multi-line content manually (Ctrl+D to save and exit)
+
+--- File permissions ---
+ls -l file.txt                  -  show permissions of a file
+ls -ld folder                   -  show permissions of the folder itself
+chmod u+x file                  -  symbolic mode: give owner execute (u=user, g=group, o=others, a=all)
+chmod 444 file.txt              -  read-only for everyone
+chmod 644 file.txt              -  owner read/write; group and others read-only
+chmod 600 file.txt              -  private: owner read/write only
+chmod 755 file.txt              -  owner full; others read + execute (standard for executables/folders)
+chmod 777 file.txt              -  full permissions for everyone (demo only, never in production)
+chmod 555 folder                -  everyone can enter/read, nobody can create or delete files
+chmod 755 folder                -  normal directory permissions
+
+Permission cheat:  r=4  w=2  x=1  -=0   (7=rwx, 6=rw-, 5=r-x, 4=r--, 0=---)
+String example:    -rwxr-xr--  = file type | user rwx | group r-x | others r--
+                   first char: - = regular file, d = directory
+
+
+==================================================
+PART 2 - LINUX COMMANDS LAB MANUAL (28 commands, 4 labs)
+==================================================
+
+--- Lab 1: File viewing and text processing ---
+
+Setup (run once to make practice files):
+echo 'Project notes' > notes.txt
+echo 'Line two of the notes' >> notes.txt
+printf 'INFO start\nerror disk full\nINFO retry\nerror timeout\n' > log.txt
+printf 'apple\nbanana\ncherry\n' > a.txt
+printf 'apple\nblueberry\ncherry\n' > b.txt
+
+cat file                        -  display the entire file   (e.g. cat notes.txt)
+less file                       -  scrollable viewer; Space/f = page forward, b = page back,
+                                   /text = search (n = next match), g / G = start / end, q = quit
+grep pattern file               -  print only lines containing the pattern   (e.g. grep 'error' log.txt)
+                                   options: -i ignore case, -n show line numbers, -c count matches, -v show non-matching lines
+diff file1 file2                -  compare two files line by line   (e.g. diff a.txt b.txt)
+                                   output: 2c2 = line 2 changed; "<" = from file1; ">" = from file2; a = added, d = deleted
+echo 'text'                     -  print text to the terminal   (e.g. echo 'Hello World')
+                                   echo 'text' > file  writes to file; echo 'text' >> file  appends
+                                   echo "$USER" expands variable; single quotes print exactly as typed
+
+--- Lab 2: Process management ---
+
+Setup (harmless background process to practise on):
+sleep 300 &                     -  start a sleep in background; shell prints job number and PID
+
+ps                              -  list processes of your current shell session (columns: PID, TTY, TIME, CMD)
+ps aux                          -  list ALL processes for all users with details (USER, %CPU, %MEM, VSZ, RSS, STAT, START, TIME)
+ps aux | grep sleep             -  find a specific process in the list
+top                             -  live dashboard of processes (refreshes ~3 s)
+                                   keys: q = quit, k = kill a PID, M = sort by memory, P = sort by CPU, h = help
+kill pid                        -  send SIGTERM (15): polite request to stop   (e.g. kill 1234)
+kill -9 pid                     -  send SIGKILL (9): force kill, cannot be ignored; use only if kill fails
+killall proc                    -  kill all processes with that EXACT name   (e.g. killall chrome)
+pkill pattern                   -  kill all processes whose name CONTAINS the pattern   (e.g. pkill python)
+pgrep python                    -  preview which PIDs a pkill pattern would match
+echo $$                         -  print the PID of the current shell
+echo $!                         -  print the PID of the last background process   (e.g. sleep 10 & echo $!)
+sleep N                         -  pause for N seconds   (e.g. sleep 5; also sleep 2m; Ctrl+C cancels)
+
+Signals: SIGTERM 15 (kill, killall, pkill default) | SIGKILL 9 (kill -9) | SIGINT 2 (Ctrl+C)
+Safety: only kill the sleep processes you started yourself; never kill a PID you do not recognise.
+
+--- Lab 3: System information ---
+
+date                            -  show current date and time
+date +%Y-%m-%d                  -  formatted date, handy for file names (e.g. 2026-10-14)
+w                               -  who is logged in and what they are doing (USER, TTY, FROM, LOGIN@, IDLE, WHAT)
+whoami                          -  show your username
+uname -a                        -  all system/kernel info (kernel name, hostname, release, build, architecture, OS)
+uname -r                        -  kernel version only
+uname -m                        -  architecture only
+cat /proc/cpuinfo               -  CPU details (model name, MHz, cache, cores, flags)
+grep -c processor /proc/cpuinfo -  count logical CPUs (nproc gives the same number)
+cat /proc/meminfo               -  memory details (MemTotal, MemFree, MemAvailable, Buffers, Cached, SwapTotal, SwapFree)
+man command                     -  open the manual page (e.g. man ls); /word searches, q quits
+man -k keyword                  -  find commands by topic
+df                              -  disk usage per mounted file system
+df -h                           -  same, human readable (G, M)
+du                              -  disk usage of current directory and sub-directories
+du -sh                          -  one summary line (human readable)
+du -h --max-depth=1             -  usage of each folder, one level deep
+du -sh ~                        -  size of your home folder
+free                            -  RAM and swap usage
+free -h                         -  same, human readable (check the "available" column)
+whereis app                     -  show binary, source and manual locations   (e.g. whereis gcc)
+which app                       -  show the path of the executable that runs when you type it   (e.g. which python)
+
+--- Lab 4: Environment variables ---
+
+env                             -  list all exported environment variables (NAME=value)
+env | grep PATH                 -  filter for one variable
+env | grep USER                 -  filter for USER
+echo $HOME                      -  print the value of one variable
+export COURSE=Linux             -  create your own variable (lasts until terminal closes)
+env | grep COURSE               -  prove the new variable appears
+
+Common variables: USER, HOME, SHELL, PWD, LANG, PATH (folders searched for commands), TERM
+
+
+==================================================
+PRACTICE EXERCISE COMMANDS (from the manuals)
+==================================================
+
+System report:
+uname -a >> report.txt
+whoami >> report.txt
+free -h >> report.txt
+df -h / >> report.txt
+cat report.txt
+
+Find and stop:
+sleep 600 &
+ps aux | grep sleep
+kill pid
+kill -9 pid
+pkill sleep
+
+Log search:
+grep -c error server.log
+grep -n error server.log
+
+Spot the difference:
+cp notes.txt notes2.txt
+diff notes.txt notes2.txt
+
+Memory check:
+free -h
+cat /proc/meminfo
+
+Which Python:
+which python
+whereis python
+echo $PATH
+
+
+==================================================
+TROUBLESHOOTING
+==================================================
+No such file or directory       -  wrong name or wrong folder: check with pwd and ls
+Permission denied               -  you do not own that file/process; do not use root for these labs
+command not found               -  not installed or not in PATH: check spelling, then which / whereis
+No such process                 -  PID already ended or mistyped: run ps again
+No manual entry for ...         -  no man page: try command --help
+cat: /proc/cpuinfo: No such file -  not on Linux (e.g. macOS): use a Linux machine or WSL

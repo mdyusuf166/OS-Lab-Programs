@@ -1,0 +1,1126 @@
+SHELL SCRIPTING CHEAT SHEET (FULL VERSION - WITH ALL EXAMPLES)
+Source: Shell Scripting Laboratory Manual (pdf) - Labs 1 to 5 + 14 practice problems
+Format:  command   -  what it does
+(Words like script, name, var, cond, list are placeholders: replace with your own value.)
+
+HOW TO USE THIS FILE
+  - Go topic by topic. Every topic = short rule + the example from the manual.
+  - Search for the "--- name ---" heading shown in the INDEX (Ctrl+F in any editor).
+  - Lines starting with "$" are typed at the terminal prompt (do not type the $).
+  - "Output:" shows what you should see. Dates, names and numbers may differ.
+
+
+==================================================
+INDEX
+==================================================
+
+PART 1 - SETUP AND RUNNING A SCRIPT
+    -  Working folder
+    -  Write and run any script (6 steps)
+    -  Two ways to run a script
+    -  Safety rules
+
+PART 2 - LAB 1: SHELL SCRIPTING BASICS
+    -  What is a shell script / first line #!/bin/bash
+    -  Comments
+    -  Printing (echo, printf)
+    -  printf pattern codes
+    -  Quotes
+    -  Handy commands used in Lab 1
+    -  L1 Example 1: hello.sh
+    -  L1 Example 2: quote.sh
+    -  L1 Example 3: table.sh
+    -  L1 Example 4: about.sh
+    -  L1 Checkpoint answers
+
+PART 3 - LAB 2: VARIABLES AND USER INPUT
+    -  Creating and reading variables
+    -  Saving command output
+    -  Built-in system variables
+    -  Reading input
+    -  L2 Example 1: variables at the prompt
+    -  L2 Example 2: student.sh
+    -  L2 Example 3: greet.sh
+    -  L2 Example 4: sysinfo.sh
+    -  L2 Checkpoint answers
+
+PART 4 - LAB 3: MATH AND COMPARISONS
+    -  Math with $(( ))
+    -  Comparing NUMBERS
+    -  Comparing TEXT
+    -  Testing files and folders
+    -  Brackets: spacing is required
+    -  Exit status: true and false
+    -  L3 Example 1: math at the prompt
+    -  L3 Example 2: tests and exit status
+    -  L3 Example 3: calc.sh
+    -  L3 Example 4: bigger.sh
+    -  L3 Checkpoint answers
+
+PART 5 - LAB 4: MAKING DECISIONS
+    -  if / elif / else
+    -  case (good for menus)
+    -  L4 Example 1: evenodd.sh
+    -  L4 Example 2: grade.sh
+    -  L4 Example 3: check.sh
+    -  L4 Example 4: menu.sh
+    -  L4 Checkpoint answers
+
+PART 6 - LAB 5: LOOPS
+    -  for loop
+    -  while loop
+    -  break and continue
+    -  Common loop patterns
+    -  L5 Example 1: forloops.sh
+    -  L5 Example 2: sum.sh and table.sh
+    -  L5 Example 3: countdown.sh
+    -  L5 Example 4: skip.sh
+    -  L5 Checkpoint answers
+
+PART 7 - PRACTICE PROBLEMS (requirements + sample run + solution)
+    P1   Welcome banner
+    P2   Rectangle calculator
+    P3   Celsius to Fahrenheit
+    P4   Positive, negative or zero
+    P5   Largest of three numbers
+    P6   Ticket price
+    P7   Simple calculator with a menu
+    P8   Safe copy
+    P9   Even numbers
+    P10  Number guessing game
+    P11  Stop at the first multiple (challenge)
+    P12  Class marks report
+    P13  Toolbox menu
+    P14  Prime numbers
+    +    Handy patterns reused across problems
+
+PART 8 - TROUBLESHOOTING
+
+PART 9 - ONE-PAGE QUICK REFERENCE (everything in one glance)
+
+
+==================================================
+PART 1 - SETUP AND RUNNING A SCRIPT (used in every lab)
+==================================================
+Environment: Ubuntu Linux (installed, VirtualBox, or WSL) with Bash.
+Before you start: you can open a terminal and use pwd, ls, cd, mkdir, nano.
+
+--- Working folder ---
+mkdir -p ~/oslab/scripts        -  create the working folder (and parents if needed)
+cd ~/oslab/scripts              -  go to the working folder
+
+--- Write and run any script (6 steps) ---
+cd ~/oslab/scripts              -  1. go to the folder
+nano scriptname.sh              -  2. open (or create) the script
+#!/bin/bash                     -  3. type this as the VERY FIRST line (no blank line or space before it)
+Ctrl+O, Enter, Ctrl+X           -  4. save and exit nano
+chmod +x scriptname.sh          -  5. allow the script to run
+./scriptname.sh                 -  6. run it
+
+--- Two ways to run a script ---
+./script.sh                     -  normal way (needs chmod +x); ./ means "the file in this folder"
+bash script.sh                  -  quick way to test (no chmod +x needed)
+script.sh                       -  WRONG: shell does not look in this folder -> "command not found"
+
+--- Safety rules ---
+Work only inside ~/oslab        -  do not experiment in system folders
+rm deletes for good             -  check with ls first
+Test scripts that delete/move   -  use dummy files only
+Ctrl+C                          -  stop a script or loop that will not end
+
+Rules: every script starts with #!/bin/bash and ends in .sh
+       Bash is case-sensitive: Name and name are different variables
+
+
+==================================================
+PART 2 - LAB 1: SHELL SCRIPTING BASICS
+==================================================
+Topics: #!/bin/bash, chmod +x, echo, printf, quotes
+
+--- What is a shell script / first line #!/bin/bash ---
+A shell script is a text file of commands. The shell runs them one by one, top to bottom,
+just as if you typed them yourself.
+#!/bin/bash                     -  tells the system which program runs the script
+                                   must be the very first line, no blank line or space before it
+
+--- Comments ---
+# text                          -  comment: a note for people, ignored by the shell
+                                   (the first line #!/bin/bash is special, not a comment)
+
+--- Printing (echo, printf) ---
+echo "text"                     -  print text, then move to a new line
+printf "pattern" values         -  print formatted text; does NOT add a new line by itself
+printf "%s is %d years old\n" "Rahim" 21
+                                -  prints: Rahim is 21 years old (each % takes the next value, in order)
+
+--- printf pattern codes ---
+%s                              -  put a piece of text here
+%d                              -  put a whole number here
+\n                              -  start a new line
+\t                              -  insert a tab (wide gap, useful for columns)
+
+--- Quotes ---
+echo "Hi $USER"                 -  DOUBLE quotes: variables are replaced by their value (Hi student)
+echo 'Hi $USER'                 -  SINGLE quotes: printed exactly as typed (Hi $USER)
+echo "Today is $(date +%A)"     -  command inside $( ) also works in double quotes
+
+--- Handy commands used in Lab 1 ---
+date                            -  show date and time
+date +%A                        -  weekday name
+date +%F                        -  date as 2026-11-18
+pwd                             -  current folder
+whoami                          -  your username
+hostname                        -  computer name
+
+--- L1 Example 1: hello.sh ---
+Steps:
+  mkdir -p ~/oslab/scripts && cd ~/oslab/scripts
+  nano hello.sh
+
+#!/bin/bash
+# hello.sh - my first script
+echo "Hello, World!"
+echo "Today's date is:"
+date
+echo "You are working in: $(pwd)"
+
+  ./hello.sh          -> "Permission denied" (the file is not executable yet)
+  chmod +x hello.sh   -> now allowed to run
+  ./hello.sh          -> works
+  bash hello.sh       -> also works (no chmod needed)
+  Add a last line:  whoami   and run again
+
+--- L1 Example 2: quote.sh ---
+#!/bin/bash
+name="Tanvir"
+echo "Double: Hello $name"
+echo 'Single: Hello $name'
+echo "Today is $(date +%A)"
+
+Output (weekday will differ):
+Double: Hello Tanvir
+Single: Hello $name
+Today is Wednesday
+
+Why different? Double quotes replace $name with its value; single quotes print it exactly as typed.
+
+--- L1 Example 3: table.sh ---
+#!/bin/bash
+printf "%s\t%s\t%s\n" "Name" "Dept" "Marks"
+printf "%s\t%s\t%d\n" "Rahim" "CSE" 78
+printf "%s\t%s\t%d\n" "Sadia" "EEE" 91
+
+Output (gaps are tabs):
+Name    Dept    Marks
+Rahim   CSE     78
+Sadia   EEE     91
+
+Tasks: add a third student of your own.
+       Remove the \n from the last line and run again: the shell prompt then appears on the same
+       line as the last output, because printf does not add a new line by itself.
+
+--- L1 Example 4: about.sh ---
+Prints three lines using printf: your name, today's date, the computer name.
+
+#!/bin/bash
+# about.sh - prints name, date and computer name
+printf "Name: %s\n" "Rahim"
+printf "Date: %s\n" "$(date +%F)"
+printf "Computer: %s\n" "$(hostname)"
+
+  chmod +x about.sh
+  ./about.sh
+
+--- L1 Checkpoint answers ---
+Q1. Blank line before #!/bin/bash?     -> it is no longer the first line, so the system ignores it as the "which program" line
+Q2. Why script.sh = command not found, ./script.sh works?
+                                       -> the shell does not look in the current folder; ./ means "this folder"
+Q3. echo "$HOME" vs echo '$HOME'?      -> double quotes print the folder path; single quotes print the text $HOME
+Q4. echo vs printf new line?           -> echo adds a new line automatically; printf only when you write \n
+
+
+==================================================
+PART 3 - LAB 2: VARIABLES AND USER INPUT
+==================================================
+Topics: name=value, $name, read, $(command)
+
+--- Creating and reading variables ---
+name="Tanvir"                   -  create a variable (NO spaces around =)
+echo "Hello $name"              -  read the value with a $ before the name
+course="OS Lab"                 -  value with spaces must be in quotes
+unset name                      -  remove a variable (echo "[$name]" then shows [])
+name = "Tanvir"                 -  WRONG: spaces around = cause an error
+
+Variable name rules: letters, numbers, underscores; do not start with a number.
+
+--- Saving command output ---
+today=$(date +%F)               -  run the command and store its result in a variable
+echo "Today is $today"          -  use it
+
+--- Built-in system variables ---
+$HOME                           -  your home folder
+$USER                           -  your username
+$PWD                            -  the folder you are in now
+$SHELL                          -  the shell you are using
+
+--- Reading input ---
+read var                        -  wait for the user to type a line and store it
+read -p "Enter your name: " username
+                                -  -p shows a message first, then stores the answer
+echo "Hello, $username"         -  use the answer
+
+--- L2 Example 1: variables at the prompt ---
+$ course="OS Lab"
+$ echo $course
+OS Lab
+$ section="A"
+$ echo "Course: $course, Section: $section"
+Course: OS Lab, Section: A
+$ echo $HOME $USER $PWD $SHELL      (prints each built-in variable)
+$ unset section
+$ echo "[$section]"
+[]                                  (empty brackets = the variable is gone)
+$ x = 5
+x: command not found                (spaces around = make the shell think x is a command)
+
+--- L2 Example 2: student.sh ---
+#!/bin/bash
+name="Tanvir"
+id=2101
+dept="CSE"
+today=$(date +%d-%m-%Y)
+echo "Name : $name"
+echo "ID : $id"
+echo "Department : $dept"
+echo "Date : $today"
+
+Task: change the values to your own name, ID and department, run again.
+
+--- L2 Example 3: greet.sh ---
+#!/bin/bash
+read -p "Enter your name: " username
+read -p "Enter your city: " city
+echo "Hello, $username from $city!"
+
+Task: add a third question (e.g. favourite food) and print it in the greeting:
+read -p "Favourite food: " food
+echo "Hello, $username from $city! You like $food."
+
+--- L2 Example 4: sysinfo.sh ---
+Saves each value in a variable using $( ) and prints a neat report.
+
+#!/bin/bash
+# sysinfo.sh - small system report
+user=$(whoami)
+host=$(hostname)
+kernel=$(uname -r)
+echo "User     : $user"
+echo "Computer : $host"
+echo "Kernel   : $kernel"
+
+--- L2 Checkpoint answers ---
+Q1. Why count = 5 is an error but count=5 works?
+                                       -> spaces make the shell treat "count" as a command
+Q2. $USER vs $(whoami)?                -> $USER is a stored variable; $(whoami) runs the command and gives its result
+Q3. What does x=$(date +%F) store?     -> today's date like 2026-12-09
+
+
+==================================================
+PART 4 - LAB 3: MATH AND COMPARISONS
+==================================================
+Topics: $(( )), -eq, -lt, -gt, =, -f, -d
+
+--- Math with $(( )) (whole numbers only) ---
+echo $((15 + 4))                -  add         (also -  subtract)
+echo $((15 * 4))                -  multiply = 60
+echo $((15 / 4))                -  divide = 3 (fraction is dropped)
+echo $((15 % 4))                -  remainder = 3
+sum=$((num1 + num2))            -  store a result; inside $(( )) variables need no $
+echo $((7 / 2))                 -  prints 3, not 3.5 (integer division)
+
+--- Comparing NUMBERS (inside [ ]) ---
+-eq                             -  equal to
+-ne                             -  not equal to
+-lt                             -  less than
+-le                             -  less than or equal to
+-gt                             -  greater than
+-ge                             -  greater than or equal to
+
+--- Comparing TEXT (inside [ ]) ---
+[ "$a" = "$b" ]                 -  texts are equal
+[ "$a" != "$b" ]                -  texts are different
+                                   (always put text variables in double quotes)
+
+--- Testing files and folders ---
+[ -e name ]                     -  true if the file or folder exists
+[ -f name ]                     -  true if it is a normal file (not a folder)
+[ -d name ]                     -  true if it is a folder (not a file)
+                                   e.g. hello.sh passes -f, fails -d; /etc passes -d, fails -f
+
+--- Brackets: spacing is required ---
+[ $a -gt $b ]                   -  RIGHT: space after [ and before ]
+[$a -gt $b]                     -  WRONG: no spaces
+
+--- Exit status: true and false ---
+echo $?                         -  show the answer of the last command/test
+0                               -  TRUE (yes)
+1 (or any non-zero number)      -  FALSE (no)
+;                               -  lets you write a second command on the same line
+
+$ [ 5 -gt 3 ]; echo $?
+0                               (is 5 greater than 3? yes -> 0 = true)
+$ [ 5 -lt 3 ]; echo $?
+1                               (is 5 less than 3? no -> 1 = false)
+
+Saving the answer in a variable ($? changes after EVERY command, even echo):
+$ [ 5 -gt 3 ]
+$ result=$?
+$ echo $result
+0
+One line:  [ 5 -gt 3 ]; result=$?; echo "Result is $result"
+
+--- L3 Example 1: math at the prompt ---
+$ x=15
+$ y=4
+$ echo $((x + y))        19      (sum)
+$ echo $((x - y))        11      (difference)
+$ echo $((x * y))        60      (product)
+$ echo $((x / y))        3       (quotient; a calculator gives 3.75 - Bash drops the fraction)
+$ echo $((x % y))        3       (remainder)
+
+--- L3 Example 2: tests and exit status ---
+$ [ $x -gt $y ]; echo $?              0   (15 > 4 true)
+$ [ $x -lt $y ]; echo $?              1   (15 < 4 false)
+
+$ word1="linux"
+$ word2="Linux"
+$ [ "$word1" = "$word2" ]; echo $?    1   (false: Bash is case-sensitive, l and L differ)
+
+$ [ -e /etc ]; echo $?                0   (exists)
+$ [ -f /etc ]; echo $?                1   (not a normal file - it is a folder)
+$ [ -d /etc ]; echo $?                0   (it is a folder)
+
+Lost-answer demo:
+$ [ 5 -gt 3 ]
+$ echo "hello"
+$ result=$?
+$ echo $result
+0     <- this is the result of echo (success), NOT of the test. Save $? straight after the test.
+
+--- L3 Example 3: calc.sh ---
+#!/bin/bash
+read -p "Enter the first number: " num1
+read -p "Enter the second number: " num2
+sum=$((num1 + num2))
+diff=$((num1 - num2))
+product=$((num1 * num2))
+quotient=$((num1 / num2))
+remainder=$((num1 % num2))
+echo "Sum : $sum"
+echo "Difference : $diff"
+echo "Product : $product"
+echo "Quotient : $quotient"
+echo "Remainder : $remainder"
+
+Run with 17 and 5 -> sum 22, difference 12, product 85, quotient 3, remainder 2.
+Extend to print the square of the first number:
+square=$((num1 * num1))
+echo "Square : $square"
+
+--- L3 Example 4: bigger.sh ---
+#!/bin/bash
+read -p "Enter a number: " n
+[ $n -gt 10 ]
+answer=$?
+echo "Is it greater than 10? (0 = yes, 1 = no): $answer"
+
+Run with 15 -> 0     Run with 3 -> 1
+Change 10 to 50 and test:  49 -> 1,   50 -> 1 (not greater),   51 -> 0
+
+--- L3 Checkpoint answers ---
+Q1. True / false exit status?          -> 0 = true, 1 (or any non-zero) = false
+Q2. Why echo $((7 / 2)) prints 3?      -> $(( )) does whole-number math, the fraction is dropped
+Q3. -eq vs = ?                         -> -eq compares NUMBERS, = compares TEXT
+Q4. Why save $? straight away?         -> the next command (even echo) replaces it with its own result
+
+
+==================================================
+PART 5 - LAB 4: MAKING DECISIONS
+==================================================
+Topics: if, elif, else, case
+
+--- if / elif / else ---
+if [ condition ]
+then
+    commands if true
+elif [ other_condition ]
+then
+    commands if the second one is true
+else
+    commands if nothing above was true
+fi
+
+Short form:  if [ cond ]; then ... fi
+Notes: fi closes the if (if backwards); elif and else are optional;
+       keep spaces inside brackets; indent by four spaces for readability.
+
+Quick examples:
+if [ $((n % 2)) -eq 0 ]; then echo "even"; else echo "odd"; fi
+
+if [ -f "$name" ]; then echo "file"
+elif [ -d "$name" ]; then echo "folder"
+else echo "does not exist"; fi
+
+Order matters in elif chains: test the strictest condition first (e.g. -ge 80 before -ge 50).
+
+--- case (good for menus) ---
+case $choice in
+    1) echo "You chose one" ;;
+    2) echo "You chose two" ;;
+    *) echo "Something else" ;;
+esac
+Notes: each choice ends with ;;  |  * matches anything, put it LAST  |  esac closes the case (case backwards)
+
+Use case instead of a long elif chain when comparing ONE value against several choices.
+
+Menu commands used in the manual:
+date                            -  date and time
+df -h /                         -  disk usage of the root file system
+free -h                         -  memory usage
+
+--- L4 Example 1: evenodd.sh ---
+#!/bin/bash
+read -p "Enter a number: " n
+if [ $((n % 2)) -eq 0 ]
+then
+    echo "$n is even"
+else
+    echo "$n is odd"
+fi
+
+Run with 10 -> "10 is even"     7 -> "7 is odd"     0 -> "0 is even"
+
+--- L4 Example 2: grade.sh ---
+#!/bin/bash
+read -p "Enter marks (0-100): " marks
+if [ $marks -ge 80 ]; then
+    grade="A+"
+elif [ $marks -ge 70 ]; then
+    grade="A"
+elif [ $marks -ge 60 ]; then
+    grade="B"
+elif [ $marks -ge 50 ]; then
+    grade="C"
+else
+    grade="F"
+fi
+echo "Marks: $marks Grade: $grade"
+
+Test:  100 -> A+   80 -> A+   79 -> A   50 -> C   49 -> F   0 -> F
+Why order matters: Bash stops at the FIRST true test. If -ge 50 came first, 100, 80, 79 would all
+become C, because they are all >= 50.
+
+--- L4 Example 3: check.sh ---
+#!/bin/bash
+read -p "Enter a file name: " name
+if [ -f "$name" ]; then
+    echo "$name is a file"
+elif [ -d "$name" ]; then
+    echo "$name is a folder"
+else
+    echo "$name does not exist"
+fi
+
+Run with:  hello.sh -> file     /etc -> folder     a made-up name -> does not exist
+
+--- L4 Example 4: menu.sh ---
+#!/bin/bash
+echo "===== System Menu ====="
+echo "1) Show date and time"
+echo "2) Show disk usage"
+echo "3) Show memory usage"
+echo "4) Quit"
+read -p "Choose an option [1-4]: " choice
+case $choice in
+    1) date ;;
+    2) df -h / ;;
+    3) free -h ;;
+    4) echo "Goodbye" ;;
+    *) echo "Invalid option: $choice" ;;
+esac
+
+Run once for each choice, including an invalid one such as 9 -> "Invalid option: 9".
+
+--- L4 Checkpoint answers ---
+Q1. Which exit status runs the then part?   -> 0 (true)
+Q2. When is case better than elif?          -> when comparing ONE value against several choices (menus)
+Q3. What does fi do?                        -> closes the if statement
+
+
+==================================================
+PART 6 - LAB 5: LOOPS
+==================================================
+Topics: for, while, break, continue
+
+--- for loop (you know what to loop over) ---
+for fruit in apple banana mango
+do
+    echo "Fruit: $fruit"
+done
+
+for i in {1..5}                 -  loop over the numbers 1, 2, 3, 4, 5
+for f in *.sh                   -  loop over every .sh file in the folder
+{2..$n}                         -  does NOT work: a variable is not accepted in {a..b}
+
+--- while loop (you do not know how many times) ---
+count=3
+while [ $count -gt 0 ]
+do
+    echo "Count: $count"
+    count=$((count - 1))        -  something inside MUST change the condition, or the loop never ends
+done
+
+while true                      -  repeat forever (leave with break), e.g. for menus
+
+--- break and continue ---
+break                           -  leave the loop right now
+continue                        -  skip the rest of this round, go to the next one
+
+--- Common loop patterns ---
+sum=$((sum + i))                -  add up numbers (set sum=0 before the loop)
+echo "$n x $i = $((n * i))"     -  times table line
+count=$((count + 1))            -  counter
+sleep 1                         -  pause 1 second (used in countdown)
+
+--- L5 Example 1: forloops.sh ---
+Run from ~/oslab/scripts:
+
+#!/bin/bash
+echo "--- list ---"
+for fruit in apple banana mango
+do
+    echo "Fruit: $fruit"
+done
+echo "--- numbers ---"
+for i in {1..5}
+do
+    echo "Number $i"
+done
+echo "--- files ---"
+for f in *.sh
+do
+    echo "Script: $f"
+done
+
+Compare the last part with the output of:  ls *.sh
+Task: change the numbers loop to {1..10}.
+
+--- L5 Example 2: sum.sh and table.sh ---
+sum.sh:
+#!/bin/bash
+sum=0
+for i in {1..5}
+do
+    sum=$((sum + i))
+done
+echo "Sum of 1 to 5 = $sum"
+
+Output: Sum of 1 to 5 = 15      Change {1..5} to {1..10} -> 55
+
+table.sh (times table):
+#!/bin/bash
+read -p "Enter a number: " n
+for i in {1..10}
+do
+    echo "$n x $i = $((n * i))"
+done
+
+--- L5 Example 3: countdown.sh ---
+#!/bin/bash
+count=5
+while [ $count -gt 0 ]
+do
+    echo "Countdown: $count"
+    count=$((count - 1))
+    sleep 1
+done
+echo "Liftoff!"
+
+Task: change the start value to 10.
+
+--- L5 Example 4: skip.sh ---
+#!/bin/bash
+for i in {1..10}
+do
+    if [ $i -eq 5 ]; then
+        continue
+    fi
+    if [ $i -eq 8 ]; then
+        break
+    fi
+    echo "Number $i"
+done
+
+Output: 1 2 3 4 6 7  (one per line)
+Why: 5 is skipped by continue (jump to next round); at 8 break leaves the loop, so 8, 9, 10 never print.
+
+--- L5 Checkpoint answers ---
+Q1. When choose while instead of for?  -> when you do not know in advance how many times to repeat
+Q2. break vs continue?                 -> break leaves the loop; continue skips only the current round
+Q3. While condition never false?       -> the loop never ends (press Ctrl+C)
+
+
+==================================================
+PART 7 - PRACTICE PROBLEMS
+==================================================
+Name each script after the problem (e.g. p1_welcome.sh), run chmod +x on it, and test it
+with the sample values and at least two of your own. Every script starts with #!/bin/bash
+and a comment saying what it does. Use only what you learned in Labs 1 to 5.
+Your output does not have to match the samples word for word, but must give the same answers.
+
+--- P1: Welcome banner (Labs 1, 2) -> p1_welcome.sh ---
+Requirements: ask name and department; print 20 equal signs; print "Welcome, <name> from <department>!";
+              print today's date on the next line; print another line of equal signs.
+Sample run:
+Enter your name: Rahim
+Enter your department: CSE
+====================
+Welcome, Rahim from CSE!
+Date: 2026-11-18
+====================
+
+#!/bin/bash
+# p1_welcome.sh - prints a welcome banner
+read -p "Enter your name: " name
+read -p "Enter your department: " dept
+echo "===================="
+echo "Welcome, $name from $dept!"
+echo "Date: $(date +%F)"
+echo "===================="
+
+--- P2: Rectangle calculator (Labs 2, 3) -> p2_rectangle.sh ---
+Requirements: ask length and width; area = length x width; perimeter = 2 x (length + width); print both with labels.
+Sample run:
+Length: 8
+Width: 5
+Area: 40
+Perimeter: 26
+
+#!/bin/bash
+# p2_rectangle.sh - area and perimeter of a rectangle
+read -p "Length: " length
+read -p "Width: " width
+area=$((length * width))
+perimeter=$((2 * (length + width)))
+echo "Area: $area"
+echo "Perimeter: $perimeter"
+
+--- P3: Celsius to Fahrenheit (Labs 2, 3) -> p3_temp.sh ---
+Requirements: ask temperature in Celsius (whole number); F = C * 9 / 5 + 32; print "<C> C = <F> F".
+Sample run:
+Enter temperature in C: 100
+100 C = 212 F
+
+#!/bin/bash
+# p3_temp.sh - converts Celsius to Fahrenheit (F = C * 9 / 5 + 32)
+read -p "Enter temperature in C: " c
+f=$((c * 9 / 5 + 32))
+echo "$c C = $f F"
+
+--- P4: Positive, negative or zero (Lab 4) -> p4_sign.sh ---
+Requirements: ask a number; print Positive, Negative, or Zero.
+Sample run:
+Enter a number: -4
+Negative
+
+#!/bin/bash
+# p4_sign.sh - tells if a number is positive, negative or zero
+read -p "Enter a number: " n
+if [ $n -gt 0 ]; then
+    echo "Positive"
+elif [ $n -lt 0 ]; then
+    echo "Negative"
+else
+    echo "Zero"
+fi
+
+--- P5: Largest of three numbers (Lab 4) -> p5_largest.sh ---
+Requirements: ask three numbers; find and print the largest; test with largest first, middle, last.
+Sample run:
+Enter three numbers: 12 45 30
+Largest: 45
+
+#!/bin/bash
+# p5_largest.sh - finds the largest of three numbers
+read -p "Enter three numbers: " a b c
+largest=$a
+if [ $b -gt $largest ]; then
+    largest=$b
+fi
+if [ $c -gt $largest ]; then
+    largest=$c
+fi
+echo "Largest: $largest"
+
+--- P6: Ticket price (Lab 4) -> p6_ticket.sh ---
+Requirements: ask age. 0-4 free | 5-17 = 100 taka | 18-59 = 200 taka | 60+ = 100 taka.
+              Print "Your ticket price is <amount> taka."
+Sample run:
+Enter your age: 25
+Your ticket price is 200 taka.
+
+#!/bin/bash
+# p6_ticket.sh - ticket price by age
+read -p "Enter your age: " age
+if [ $age -le 4 ]; then
+    price=0
+elif [ $age -le 17 ]; then
+    price=100
+elif [ $age -le 59 ]; then
+    price=200
+else
+    price=100
+fi
+echo "Your ticket price is $price taka."
+
+--- P7: Simple calculator with a menu (Labs 3, 4) -> p7_calc.sh ---
+Requirements: ask two numbers; menu 1) Add 2) Subtract 3) Multiply 4) Divide; use case;
+              divide by 0 -> "Cannot divide by zero"; other choice -> "Invalid choice".
+Sample run:
+First number: 20
+Second number: 4
+1) Add 2) Subtract 3) Multiply 4) Divide
+Choose: 4
+20 / 4 = 5
+
+#!/bin/bash
+# p7_calc.sh - menu calculator using case
+read -p "First number: " a
+read -p "Second number: " b
+echo "1) Add 2) Subtract 3) Multiply 4) Divide"
+read -p "Choose: " choice
+case $choice in
+    1) echo "$a + $b = $((a + b))" ;;
+    2) echo "$a - $b = $((a - b))" ;;
+    3) echo "$a * $b = $((a * b))" ;;
+    4) if [ $b -eq 0 ]; then
+           echo "Cannot divide by zero"
+       else
+           echo "$a / $b = $((a / b))"
+       fi ;;
+    *) echo "Invalid choice" ;;
+esac
+
+--- P8: Safe copy (Labs 3, 4) -> p8_backup.sh ---
+Requirements: ask file name; file exists -> cp to name.bak and print "Backup created";
+              folder -> "That is a folder, not a file."; missing -> "File not found".
+              Test only on dummy files inside ~/oslab.
+Sample run:
+Enter a file name: notes.txt
+Backup created
+
+#!/bin/bash
+# p8_backup.sh - makes a .bak copy of a file (test on dummy files in ~/oslab only)
+read -p "Enter a file name: " name
+if [ -f "$name" ]; then
+    cp "$name" "$name.bak"
+    echo "Backup created"
+elif [ -d "$name" ]; then
+    echo "That is a folder, not a file."
+else
+    echo "File not found"
+fi
+
+--- P9: Even numbers (Labs 4, 5) -> p9_even.sh ---
+Requirements: for loop over 1 to 20; print only even numbers; after the loop print their sum.
+Sample run: 2 4 6 8 10 12 14 16 18 20 (one per line), then
+Sum of even numbers: 110
+
+#!/bin/bash
+# p9_even.sh - prints even numbers from 1 to 20 and their sum
+sum=0
+for i in {1..20}
+do
+    if [ $((i % 2)) -eq 0 ]; then
+        echo $i
+        sum=$((sum + i))
+    fi
+done
+echo "Sum of even numbers: $sum"
+
+--- P10: Number guessing game (Labs 4, 5) -> p10_guess.sh ---
+Requirements: secret number 1-10 in a variable; while loop keeps asking; "Too high" / "Too low";
+              when correct print "Correct!" and the number of attempts, then stop.
+Sample run:
+Guess: 3
+Too low
+Guess: 9
+Too high
+Guess: 7
+Correct! You took 3 attempts.
+
+#!/bin/bash
+# p10_guess.sh - guess the secret number
+secret=7
+attempts=0
+guess=0
+while [ $guess -ne $secret ]
+do
+    read -p "Guess: " guess
+    attempts=$((attempts + 1))
+    if [ $guess -gt $secret ]; then
+        echo "Too high"
+    elif [ $guess -lt $secret ]; then
+        echo "Too low"
+    else
+        echo "Correct! You took $attempts attempts."
+    fi
+done
+
+--- P11: Stop at the first multiple - challenge (Lab 5) -> p11_multiple.sh ---
+Requirements: ask n; for loop 1 to 100; find first number divisible by BOTH n and 7; print it;
+              use break as soon as found. n=1 -> 7, n=3 -> 21.
+Sample run:
+Enter n: 3
+First number divisible by 3 and 7: 21
+
+#!/bin/bash
+# p11_multiple.sh - first number from 1 to 100 divisible by both n and 7
+read -p "Enter n: " n
+for i in {1..100}
+do
+    if [ $((i % n)) -eq 0 ]; then
+        if [ $((i % 7)) -eq 0 ]; then
+            echo "First number divisible by $n and 7: $i"
+            break
+        fi
+    fi
+done
+
+--- P12: Class marks report (Labs 2, 3, 4, 5) -> p12_marks.sh ---
+Requirements: ask how many students (n); while loop asks one student's marks at a time until n valid
+              marks; marks must be 0-100, else "Invalid marks, try again" and ask again (use continue,
+              invalid entry NOT counted); pass = 40 or more; after loop print total, average (whole
+              number), highest, lowest, passed, failed.
+Hint: highest=0 and lowest=100 before the loop; counter goes up only for valid marks.
+Sample run:
+How many students? 4
+Marks of student 1: 78
+Marks of student 2: 35
+Marks of student 3: 150
+Invalid marks, try again
+Marks of student 3: 91
+Marks of student 4: 60
+Total: 264
+Average: 66
+Highest: 91
+Lowest: 35
+Passed: 3
+Failed: 1
+
+#!/bin/bash
+# p12_marks.sh - marks report for n students
+read -p "How many students? " n
+count=0
+total=0
+highest=0
+lowest=100
+passed=0
+failed=0
+while [ $count -lt $n ]
+do
+    num=$((count + 1))
+    read -p "Marks of student $num: " marks
+    if [ $marks -lt 0 ]; then
+        echo "Invalid marks, try again"
+        continue
+    fi
+    if [ $marks -gt 100 ]; then
+        echo "Invalid marks, try again"
+        continue
+    fi
+    count=$((count + 1))                 # only valid marks are counted
+    total=$((total + marks))
+    if [ $marks -gt $highest ]; then
+        highest=$marks
+    fi
+    if [ $marks -lt $lowest ]; then
+        lowest=$marks
+    fi
+    if [ $marks -ge 40 ]; then
+        passed=$((passed + 1))
+    else
+        failed=$((failed + 1))
+    fi
+done
+average=$((total / n))
+echo "Total: $total"
+echo "Average: $average"
+echo "Highest: $highest"
+echo "Lowest: $lowest"
+echo "Passed: $passed"
+echo "Failed: $failed"
+
+--- P13: Toolbox menu (Labs 2, 3, 4, 5) -> p13_toolbox.sh ---
+Requirements: menu that keeps coming back until Quit: 1) Show date and time 2) Check a file or folder
+              3) Count the .sh files in this folder 4) Print a times table 5) Quit.
+              Opt 2: ask a name, print file / folder / does not exist.
+              Opt 3: for loop over *.sh with a counter, print the count.
+              Opt 4: ask a number, print its times table 1 to 10.
+              Opt 5: print "Goodbye" and end.  Other: "Invalid choice" and show the menu again.
+Hint: while true repeats forever; put a case inside it; use break in the Quit choice.
+Sample run:
+===== Toolbox =====
+1) Date 2) Check name 3) Count .sh files 4) Times table 5) Quit
+Choose: 3
+You have 9 script files.
+===== Toolbox =====
+1) Date 2) Check name 3) Count .sh files 4) Times table 5) Quit
+Choose: 9
+Invalid choice
+===== Toolbox =====
+Choose: 5
+Goodbye
+
+#!/bin/bash
+# p13_toolbox.sh - menu that repeats until the user quits
+while true
+do
+    echo "===== Toolbox ====="
+    echo "1) Date 2) Check name 3) Count .sh files 4) Times table 5) Quit"
+    read -p "Choose: " choice
+    case $choice in
+        1) date ;;
+        2) read -p "Enter a name: " name
+           if [ -f "$name" ]; then
+               echo "$name is a file"
+           elif [ -d "$name" ]; then
+               echo "$name is a folder"
+           else
+               echo "$name does not exist"
+           fi ;;
+        3) count=0
+           for f in *.sh
+           do
+               count=$((count + 1))
+           done
+           echo "You have $count script files." ;;
+        4) read -p "Enter a number: " n
+           for i in {1..10}
+           do
+               echo "$n x $i = $((n * i))"
+           done ;;
+        5) echo "Goodbye"
+           break ;;
+        *) echo "Invalid choice" ;;
+    esac
+done
+
+--- P14: Prime numbers (Labs 3, 4, 5) -> p14_prime.sh ---
+Requirements: ask n; if n < 2 print "Enter a number that is 2 or more" and stop.
+              Part A: is n prime? (no divisor from 2 up to n-1). while loop, divisor starts at 2;
+                      if n % divisor is 0 -> not prime, stop with break. Print "n is prime" / "n is not prime".
+              Part B (challenge): print all primes from 2 up to n on ONE line (put the Part A check
+                      inside a bigger loop over 2..n).
+Hint: is_prime=1, set to 0 when a divisor is found; printf "%d " $num keeps numbers on one line,
+      finish with a plain echo; use while (not {2..$n}).
+Sample run:
+Enter n: 20
+20 is not prime
+Primes up to 20: 2 3 5 7 11 13 17 19
+
+#!/bin/bash
+# p14_prime.sh - checks if n is prime, then lists all primes up to n
+read -p "Enter n: " n
+if [ $n -lt 2 ]; then
+    echo "Enter a number that is 2 or more"
+    exit                                   # exit stops the script
+fi
+
+# Part A: is n prime?
+is_prime=1
+d=2
+while [ $d -lt $n ]
+do
+    if [ $((n % d)) -eq 0 ]; then
+        is_prime=0
+        break
+    fi
+    d=$((d + 1))
+done
+if [ $is_prime -eq 1 ]; then
+    echo "$n is prime"
+else
+    echo "$n is not prime"
+fi
+
+# Part B (challenge): all primes from 2 up to n on one line
+printf "Primes up to %d: " $n
+num=2
+while [ $num -le $n ]
+do
+    is_prime=1
+    d=2
+    while [ $d -lt $num ]
+    do
+        if [ $((num % d)) -eq 0 ]; then
+            is_prime=0
+            break
+        fi
+        d=$((d + 1))
+    done
+    if [ $is_prime -eq 1 ]; then
+        printf "%d " $num
+    fi
+    num=$((num + 1))
+done
+echo                                       # plain echo = start a new line
+
+--- Handy patterns reused across problems ---
+count=$((count + 1))            -  counter (go up by one)
+sum=$((sum + i))                -  running total (set sum=0 before the loop)
+printf "%d " $num               -  print numbers on ONE line; finish with a plain echo
+for f in *.sh; do ...; done     -  loop over every .sh file in the folder
+while true; do ... break; done  -  repeat forever, leave with break
+exit                            -  stop the whole script right now
+
+
+==================================================
+PART 8 - TROUBLESHOOTING
+==================================================
+Permission denied               -  script not executable: run chmod +x script.sh
+command not found               -  you typed script.sh instead of ./script.sh (or misspelled the command)
+Script ignores #!/bin/bash      -  there is a blank line or space before it: it must be the very first line
+name = "x": command not found   -  no spaces around =  ->  name="x"
+Variable prints nothing         -  wrong capital letters (Name vs name) or variable was unset
+[: missing ']' / syntax error   -  keep spaces:  [ $a -gt $b ]
+unary operator expected         -  quote text variables:  [ "$a" = "$b" ]
+Wrong test answer from $?       -  another command ran first: save result=$? straight after the test
+Division gives a whole number   -  $(( )) drops fractions: 15 / 4 = 3
+Division by zero error          -  check the divisor is not 0 before dividing
+Loop never stops                -  nothing changes the while condition: press Ctrl+C, then fix the loop
+for i in {1..$n} does nothing   -  braces do not accept variables: use a while loop instead
+Quotes show $name literally     -  you used single quotes: use double quotes
+
+
+==================================================
+PART 9 - ONE-PAGE QUICK REFERENCE
+==================================================
+RUN         mkdir -p ~/oslab/scripts | nano x.sh | chmod +x x.sh | ./x.sh   (or bash x.sh)
+FIRST LINE  #!/bin/bash
+PRINT       echo "text"  |  printf "%s %d\n" "text" 5
+QUOTES      "..." expands $var  |  '...' prints exactly
+VARIABLES   name="value" (no spaces)  |  $name  |  x=$(command)  |  unset name
+INPUT       read var  |  read -p "Message: " var
+SYSTEM VARS $HOME $USER $PWD $SHELL
+MATH        $((a + b))  - * / %   (whole numbers only)
+NUMBERS     -eq -ne -lt -le -gt -ge
+TEXT        =  !=     (quote the variables)
+FILES       -e exists | -f file | -d folder
+STATUS      echo $?   0 = true, non-zero = false
+IF          if [ c ]; then ... elif [ c ]; then ... else ... fi
+CASE        case $v in 1) ... ;; *) ... ;; esac
+FOR         for i in {1..5}; do ... done  |  for f in *.sh; do ... done  |  for x in a b c; do ... done
+WHILE       while [ c ]; do ... done  |  while true; do ... done
+LOOP CTRL   break (leave)  |  continue (next round)  |  Ctrl+C (kill a stuck loop)
+EXIT        exit (stop the script)
